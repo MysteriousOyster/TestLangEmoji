@@ -45,12 +45,12 @@ fn parse_line(line: String) -> anyhow::Result<Action> {
     let mut iter = args.into_iter();
     match iter.next() {
         Some(x) => match x {
-            "##" => Ok(Action::None),
-            "imp" => match iter.next() {
+            "❌" => Ok(Action::None),
+            "😬" => match iter.next() {
                 Some(p) => Ok(Action::Import(p.to_string())),
-                None => bail!("must have import path"),
+                None => bail!("😬😬😬⁉️"),
             },
-            "|" => match iter
+            "👉" => match iter
                 .map(ToString::to_string)
                 .collect::<Vec<String>>()
                 .join(" ")
@@ -58,7 +58,7 @@ fn parse_line(line: String) -> anyhow::Result<Action> {
                 x if x == "" => Ok(Action::None),
                 x => Ok(Action::InFunc(x)),
             },
-            ">" => match iter
+            "👇" => match iter
                 .map(ToString::to_string)
                 .collect::<Vec<String>>()
                 .join(" ")
@@ -66,18 +66,18 @@ fn parse_line(line: String) -> anyhow::Result<Action> {
                 x if x == "" => Ok(Action::None),
                 x => Ok(Action::InIf(x)),
             },
-            "def" => match iter.next() {
+            "👀" => match iter.next() {
                 Some(keyword) => Ok(Action::BeginFunc(
                     keyword.into(),
                     iter.map(ToString::to_string).collect(),
                 )),
-                None => bail!("defined function must have name"),
+                None => bail!("👀🤔🤔⁉️"),
             },
-            "fed" => match iter.next() {
-                Some(_) => bail!("expected nothing after `fed`"),
+            "🗿" => match iter.next() {
+                Some(_) => bail!("⁉️🗿❌"),
                 None => Ok(Action::EndFunc),
             },
-            "var" => match iter.next() {
+            "🛞" => match iter.next() {
                 Some(keyword) => Ok(Action::CreateVar(
                     keyword.to_string(),
                     match iter.collect::<String>() {
@@ -85,14 +85,14 @@ fn parse_line(line: String) -> anyhow::Result<Action> {
                         x => Some(x),
                     },
                 )),
-                None => bail!("must have var name"),
+                None => bail!("🪞🪞🛞‼️"),
             },
-            "=" => match iter.next() {
+            "🪞" => match iter.next() {
                 Some(keyword) => Ok(Action::Assign(keyword.to_string())),
-                None => bail!("must have var name"),
+                None => bail!("🪞🪞🛞‼️"),
             },
-            "bif" => Ok(Action::BeginIf(iter.next().map(ToString::to_string))),
-            "eif" => Ok(Action::EndIf),
+            "🤔" => Ok(Action::BeginIf(iter.next().map(ToString::to_string))),
+            "🥚" => Ok(Action::EndIf),
             _ => {
                 // dbg!(x); dbg!(iter.clone());
                 Ok(Action::CallFunc(
@@ -157,7 +157,7 @@ fn repl<R: BufRead>(
                     Some(x) => {
                         let vars = registered_vars.borrow();
                         let x = vars.iter().find(|a| a.0 == x).unwrap();
-                        if x.1.clone().unwrap() != "yes" {
+                        if x.1.clone().unwrap() != "👍" {
                             iffingskip = true;
                             countingif = None;
                         }
@@ -168,7 +168,7 @@ fn repl<R: BufRead>(
                 if let Some(acc) = &mut countingif {
                     acc.push(command);
                 } else {
-                    bail!("there is no if to be in here")
+                    bail!("🤔❌")
                 }
             }
             Action::EndIf => {
@@ -185,7 +185,7 @@ fn repl<R: BufRead>(
                         verbose,
                     )?);
                 } else {
-                    bail!("no if to end")
+                    bail!("🤔🥚❌")
                 }
             }
             Action::CallFunc(name, args) => {
@@ -203,7 +203,7 @@ fn repl<R: BufRead>(
                 let func = match reg.iter().find(|f| *f.keyword == name) {
                     Some(x) => x,
                     None => {
-                        bail!("function {name} not found")
+                        bail!("👀{name}❌")
                     }
                 };
                 let res = (func.callback)(args);
@@ -214,7 +214,7 @@ fn repl<R: BufRead>(
                     var.1 = Some(res.clone());
                 }
                 if iffingcheck {
-                    if res != "yes" {
+                    if res != "👍" {
                         iffingskip = true;
                         countingif = None;
                     }
@@ -245,7 +245,7 @@ fn repl<R: BufRead>(
                 if let Some(func_builder) = &mut funcing {
                     func_builder.2.push(command);
                 } else {
-                    bail!("there is no function to do that to :(")
+                    bail!("👀👉❌")
                 }
             }
             Action::EndFunc => {
@@ -269,7 +269,7 @@ fn repl<R: BufRead>(
                     ));
                 } else {
                     bail!(
-                        "you cant exit out of a function if there is no function to begin with\n--Sun Tzu"
+                        "🗿👀⁉️⁉️"
                     )
                 }
             }
